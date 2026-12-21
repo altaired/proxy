@@ -456,6 +456,10 @@ func applyThinkingDocCore(doc *ojson.Doc, docValid bool, inputItems []ojson.Resu
 		if !hasThinkingConfig(config) && fromFormat != providerFormat {
 			config = extractThinkingConfigDoc(doc, docValid, fromFormat)
 		}
+		if !hasThinkingConfig(config) && providerFormat == "claude" && !modelInfo.Thinking.ZeroAllowed &&
+			len(modelInfo.Thinking.Levels) > 0 && docValid && doc.Get("thinking.type").String() == "between_tools" {
+			config = ThinkingConfig{Mode: ModeNone}
+		}
 		if hasThinkingConfig(config) {
 			log.WithFields(log.Fields{
 				"provider": providerKey,

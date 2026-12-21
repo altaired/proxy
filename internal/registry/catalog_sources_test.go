@@ -487,6 +487,7 @@ func TestRefreshModelCatalogsOnDemand(t *testing.T) {
 	}
 	refreshCallbackMu.Unlock()
 
+	generalPayload.Store([]byte(`{"claude":[{"id":"claude-opus-5-6","display_name":"Upstream Opus"}]}`))
 	devinPayload.Store([]byte(`{"devin":[{"id":"devin/immediate-notify-7039","display_name":"Devin Immediate Notify 7039"}]}`))
 	blockCodexActive.Store(true)
 	refreshDone := make(chan error, 1)
@@ -503,6 +504,10 @@ func TestRefreshModelCatalogsOnDemand(t *testing.T) {
 	releaseCodexFn()
 	if errAll := <-refreshDone; errAll != nil {
 		t.Fatalf("RefreshModelCatalogs failed: %v", errAll)
+	}
+
+	if got := LookupStaticModelInfoByChannel("claude-sonnet-5-6", "claude"); got != nil {
+		t.Fatal("custom catalog unexpectedly gained Sonnet 5.6")
 	}
 
 	// Verify default source fallback reports the actual candidate URL that succeeded.
@@ -534,6 +539,12 @@ func TestRefreshModelCatalogsOnDemand(t *testing.T) {
 	}
 	if fallbackRes.Catalog != generalSrv.URL || fallbackRes.Sources.Catalog != generalSrv.URL || fallbackRes.Catalogs["catalog"].Source != generalSrv.URL {
 		t.Fatalf("expected fallback source %q, got %+v", generalSrv.URL, fallbackRes)
+	}
+	if got := LookupStaticModelInfoByChannel("claude-opus-5-6", "claude"); got == nil || got.DisplayName != "Upstream Opus" {
+		t.Fatalf("expected upstream Opus definition, got %+v", got)
+	}
+	if got := LookupStaticModelInfoByChannel("claude-sonnet-5-6", "claude"); got == nil || got.Thinking == nil || got.Thinking.ZeroAllowed {
+		t.Fatalf("expected adaptive-only Sonnet fallback, got %+v", got)
 	}
 }
 

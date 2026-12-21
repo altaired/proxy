@@ -23,7 +23,9 @@ var modelsURLs = []string{
 }
 
 //go:embed models/models.json
-var embeddedModelsJSON []byte
+var rawEmbeddedModelsJSON []byte
+
+var embeddedModelsJSON = withClaude56(rawEmbeddedModelsJSON)
 
 // One lock publishes both catalogs and their resolved Codex plan capabilities.
 type modelStore struct {
