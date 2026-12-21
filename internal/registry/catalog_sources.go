@@ -412,7 +412,7 @@ func dynamicCatalogFetcherWithSource(embedded []byte, urls *[]string, validate f
 }
 
 var generalCatalogUpdater = &catalogUpdater{
-	fetchWithSource: dynamicCatalogFetcherWithSource(embeddedModelsJSON, &modelsURLs, validateCatalogBytes),
+	fetchWithSource: fetchGeneralCatalog,
 	publish:         publishCatalogBytes,
 }
 var codexCatalogUpdater = &catalogUpdater{
