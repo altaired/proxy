@@ -44,7 +44,7 @@ Code: `sdk/cliproxy/auth/quota_routing.go`, tests in `sdk/cliproxy/auth/quota_ro
 
 ### Claude Opus and Sonnet 5.6
 
-The fork fills missing `claude-opus-5-6` and `claude-sonnet-5-6` entries in the embedded and default remote catalogs. Each upstream entry takes precedence as soon as it appears. An explicit `models.catalog` remains authoritative.
+The fork fills missing `claude-opus-5-6` and `claude-sonnet-5-6` entries in the embedded and default remote catalogs. Each upstream entry takes precedence as soon as it appears. The proxy starts with the embedded catalog. Once a custom `models.catalog` loads, the fork leaves its entries unchanged.
 
 The model definitions follow [models #122](https://github.com/router-for-me/models/pull/122). Request handling backports [CLIProxyAPI #9248](https://github.com/router-for-me/CLIProxyAPI/pull/9248) for adaptive thinking, signed history, tool choice and Claude Code capabilities. The existing `upstream.claude.server-side-fallback` option also covers Opus 5.6. It stays off by default.
 
@@ -71,5 +71,6 @@ Code: `internal/api/management_panel_fork.go`, logo in `internal/api/assets/pane
 | `sdk/cliproxy/service_config.go` | Maps `routing.strategy: quota-aware` to `QuotaAwareSelector` |
 | `internal/api/server_management.go` | Serves the panel through `serveForkManagementPanel` instead of `c.File` |
 | `internal/registry/model_updater.go`, `internal/registry/catalog_sources.go` | Fill missing Claude 5.6 definitions at startup and on default catalog refresh |
+| `internal/thinking/apply.go` | Treat `between_tools` as a request to turn thinking off on Claude models that require an effort level |
 | `internal/runtime/executor/claude_executor_request.go`, `claude_executor_cloaking.go` | Apply Claude 5.6 capabilities and the opt-in fallback |
 | `internal/runtime/executor/helps/claude_tool_choice.go`, `antigravity_structured_output.go` | Handle forced tool choice and structured output for 5.6 |

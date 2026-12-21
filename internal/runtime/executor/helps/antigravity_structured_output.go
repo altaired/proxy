@@ -10,7 +10,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/util"
 )
 
-var antigravityPromptSchemaModel = regexp.MustCompile(`^(?:(?:claude-)?(?:opus|sonnet)-5-[56](?:-(?:low|medium|high|xhigh|max|reasoning))?(?:-[0-9]{8})?(?:\[[^\[\]]+\])?|(?:claude-)?fable-[a-z0-9][a-z0-9._-]*(?:\[[^\[\]]+\])?)$`)
+var antigravityClaude55Model = regexp.MustCompile(`^(?:(?:claude-)?(?:opus|sonnet)-5-(5|6)(?:-(?:low|medium|high|xhigh|max|reasoning))?(?:-[0-9]{8})?(?:\[[^\[\]]+\])?|(?:claude-)?fable-[a-z0-9][a-z0-9._-]*(?:\[[^\[\]]+\])?)$`)
 
 // PrepareAntigravityClaudeStructuredOutput replaces native output schemas with
 // best-effort prompt instructions for Claude 5.5 and 5.6, which reject forced tool use.
@@ -34,7 +34,7 @@ func PrepareAntigravityClaudeStructuredOutputDoc(model string, doc *ojson.Doc) b
 		return false
 	}
 	model = strings.ToLower(thinking.ParseSuffix(strings.TrimSpace(model)).ModelName)
-	if !antigravityPromptSchemaModel.MatchString(model) {
+	if !antigravityClaude55Model.MatchString(model) {
 		return false
 	}
 

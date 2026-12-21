@@ -9,7 +9,7 @@ import (
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/util"
 )
 
-var claudeAutoToolChoiceModel = regexp.MustCompile(`^claude-(opus|sonnet)-5-[56](?:-(high|reasoning))?(?:-[0-9]{8})?(?:\[[^\[\]]+\])?$`)
+var claude55Model = regexp.MustCompile(`^claude-(opus|sonnet)-5-(5|6)(?:-(high|reasoning))?(?:-[0-9]{8})?(?:\[[^\[\]]+\])?$`)
 
 // NormalizeClaudeToolChoice downgrades forced tool use on Claude 5.5 and 5.6 to auto.
 // Use the routed upstream model, not the payload model, and run before thinking
@@ -33,7 +33,7 @@ func NormalizeClaudeToolChoiceDoc(provider, model string, doc *ojson.Doc) bool {
 		return false
 	}
 	model = strings.ToLower(thinking.ParseSuffix(strings.TrimSpace(model)).ModelName)
-	if !claudeAutoToolChoiceModel.MatchString(model) {
+	if !claude55Model.MatchString(model) {
 		return false
 	}
 	switch doc.Get("tool_choice.type").String() {
